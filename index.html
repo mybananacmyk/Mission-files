@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Rockstar trivia: guess the game behind a mission, the GTA V station behind a song, spot an invented title, or identify a mission from its map route.">
+  <title>Mission File — Rockstar Trivia</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="grid-overlay" aria-hidden="true"></div>
+  <div class="glow-overlay" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">MF</span>
+      <span class="brand-name">MISSION FILE</span>
+    </div>
+    <div class="topbar-right">
+      <span class="tagline">Rockstar archive · case files</span>
+      <button type="button" class="ghost-btn" id="howBtn">How to play</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse-dot"></span> DECLASSIFIED <span id="caseNumber">#001</span> / <span id="caseSource">ROCKSTAR ARCHIVE</span></p>
+        <h1 id="heroTitle">One title.<br><em>Eight games.</em><br>Five shots.</h1>
+        <p class="lede" id="heroLede">A mission title has been pulled from the archive. Name the game it belongs to before your five guesses run out.</p>
+
+        <nav class="mode-switch" aria-label="Game modes">
+          <button type="button" class="mode-btn active" data-mode="mission" aria-pressed="true">Mission files</button>
+          <button type="button" class="mode-btn" data-mode="radio" aria-pressed="false">Radio dial</button>
+          <button type="button" class="mode-btn" data-mode="mix" aria-pressed="false">Mix it up</button>
+          <button type="button" class="mode-btn" data-mode="fake" aria-pressed="false">Spot the fake</button>
+          <button type="button" class="mode-btn" data-mode="map" aria-pressed="false">Map routes</button>
+        </nav>
+      </div>
+      <div class="stats" aria-label="Your statistics">
+        <div class="stat"><span class="stat-value" id="statSolved">0</span><span class="stat-label">Solved</span></div>
+        <div class="stat"><span class="stat-value" id="statStreak">0</span><span class="stat-label">Streak</span></div>
+        <div class="stat"><span class="stat-value" id="statBest">0</span><span class="stat-label">Best</span></div>
+        <div class="stat"><span class="stat-value" id="statPoints">0</span><span class="stat-label">Points</span></div>
+      </div>
+    </section>
+
+    <section class="game-grid">
+      <div class="card mission-card" id="missionCard">
+        <div class="card-top">
+          <span id="cardKind">MISSION TITLE</span>
+          <span class="classified" id="cardStatus">CLASSIFIED</span>
+        </div>
+
+        <div class="mission-stage">
+          <div class="wave" id="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <span class="mission-quote" aria-hidden="true">“</span>
+          <div class="mission-stage-copy">
+            <h2 class="mission-title" id="missionTitle">Loading case file…</h2>
+            <p class="artist-line" id="artistLine" hidden></p>
+            <p class="mission-brief" id="missionBrief" hidden></p>
+          </div>
+        </div>
+
+        <div class="fake-board" id="fakeBoard" hidden>
+          <p class="fake-board-heading">FIVE REAL MISSIONS. ONE INVENTED TITLE. FIND THE LIAR.</p>
+          <div class="fake-options" id="fakeOptions"></div>
+        </div>
+
+        <div class="map-board" id="mapBoard" hidden>
+          <div class="map-board-head">
+            <span>GTA V · LOS SANTOS / BLAINE COUNTY</span>
+            <span>RED LINE = MISSION PATH</span>
+          </div>
+          <div class="map-viewport" id="mapViewport">
+            <svg id="mapSvg" class="map-svg" viewBox="0 0 1920 1920" role="img" aria-labelledby="mapSvgTitle mapSvgDesc" tabindex="0">
+              <title id="mapSvgTitle">GTA V roadmap of Los Santos and Blaine County</title>
+              <desc id="mapSvgDesc">A marked route crosses the map. Name the GTA V story mission that follows it. Use the zoom buttons, mouse wheel, or pinch gesture to inspect the map.</desc>
+              <defs>
+                <pattern id="mapGrid" width="120" height="120" patternUnits="userSpaceOnUse">
+                  <path d="M120 0H0V120" fill="none" stroke="rgba(255,255,255,0.035)" stroke-width="2"/>
+                </pattern>
+                <radialGradient id="mapVignette" cx="50%" cy="45%" r="70%">
+                  <stop offset="55%" stop-color="#071013" stop-opacity="0"/>
+                  <stop offset="100%" stop-color="#071013" stop-opacity="0.72"/>
+                </radialGradient>
+              </defs>
+
+              <g id="mapZoomLayer">
+                <image class="map-image" href="assets/maps/gta5-roadmap-labels.jpg" x="0" y="0" width="1920" height="1920" preserveAspectRatio="xMidYMid slice"/>
+                <rect class="map-tint" width="1920" height="1920"/>
+                <rect width="1920" height="1920" fill="url(#mapGrid)"/>
+                <g id="mapRouteLayer" class="map-route-layer"></g>
+              </g>
+              <rect class="map-vignette" width="1920" height="1920" fill="url(#mapVignette)"/>
+            </svg>
+
+            <div class="map-zoom-controls" role="group" aria-label="Map zoom controls">
+              <button type="button" class="map-zoom-btn" id="mapZoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+              <span class="map-zoom-level" id="mapZoomLevel" aria-live="polite">100%</span>
+              <button type="button" class="map-zoom-btn" id="mapZoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+              <button type="button" class="map-zoom-btn map-zoom-reset" id="mapZoomReset" aria-label="Reset map view" title="Reset map view">Reset</button>
+            </div>
+            <p class="map-zoom-hint">Scroll / pinch to zoom · drag to pan</p>
+          </div>
+          <p class="map-caption">Trace the red route between the green start and the red finish, then name the mission. Misses reveal intel. Roadmap artwork: GTABase.</p>
+        </div>
+
+        <div class="lives-row" id="livesRow">
+          <span>SHOTS REMAINING</span>
+          <div class="lives" id="lives" aria-label="Guesses remaining"></div>
+        </div>
+
+        <div class="hint-box" id="hintBox" hidden>
+          <p class="hint-heading">INTEL RECOVERED</p>
+          <ul id="hintList"></ul>
+        </div>
+
+        <div class="result" id="result" hidden>
+          <img class="result-logo" id="resultLogo" alt="" hidden>
+          <p class="result-kicker" id="resultKicker">CASE SOLVED</p>
+          <h3 id="resultGame"></h3>
+          <p class="result-meta" id="resultMeta"></p>
+          <p class="result-note" id="resultNote"></p>
+          <button type="button" class="primary-btn next-btn" id="nextBtn"><span id="nextText">Next mission</span> <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+
+      <aside class="side-stack">
+        <div class="card controls-card" id="controlsCard">
+          <div class="fake-note" id="fakeNote" hidden>
+            <p><strong>Six titles on the board.</strong> Five were pulled straight from real Rockstar games. One was made up for this game.</p>
+            <p class="fake-note-sub">One pick only — trust your gut.</p>
+          </div>
+
+          <label class="input-label" for="guessInput" id="inputLabel">NAME THE GAME</label>
+          <form id="guessForm" autocomplete="off">
+            <div class="input-row">
+              <input id="guessInput" type="text" list="gameList" placeholder="e.g. GTA 5" aria-describedby="feedback" spellcheck="false">
+              <button type="submit" class="primary-btn" id="guessBtn">Guess</button>
+            </div>
+            <datalist id="gameList"></datalist>
+          </form>
+          <p class="feedback" id="feedback" aria-live="polite"></p>
+
+          <div class="quick-head" id="quickHead">
+            <span id="quickLabel">OR TAP A GAME</span>
+            <span id="logCount">0 / 5 USED</span>
+          </div>
+          <div class="quick-grid" id="quickGrid"></div>
+
+          <button type="button" class="text-btn" id="skipBtn"><span id="skipText">Skip this mission</span> <span aria-hidden="true">↗</span></button>
+        </div>
+
+        <div class="card log-card">
+          <div class="card-top"><span>GUESS LOG</span><span id="logStatus">OPEN</span></div>
+          <ul class="guess-log" id="guessLog"><li class="log-empty">No guesses logged yet.</li></ul>
+        </div>
+      </aside>
+    </section>
+
+    <section class="history-section" id="historySection" hidden>
+      <div class="section-head">
+        <h2>Recent case files</h2>
+        <button type="button" class="text-btn" id="resetBtn">Reset stats</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Fan-made trivia. Not affiliated with Rockstar Games or Take-Two Interactive.</span>
+    <span>Game logos and radio station artwork belong to their respective owners.</span>
+  </footer>
+
+  <dialog id="howDialog" class="how-dialog">
+    <div class="dialog-inner">
+      <p class="eyebrow">FIELD MANUAL</p>
+      <h2>How to play</h2>
+      <ol>
+        <li><strong>Mission files:</strong> name the Rockstar game a real mission title comes from. A short briefing describes the job without giving the game away. Eight games are in the lineup, including <em>Bully</em>.</li>
+        <li><strong>Radio dial:</strong> name the GTA V radio station a song plays on. Fifteen stations are in the lineup.</li>
+        <li><strong>Mix it up:</strong> rounds from all four modes, drawn at random.</li>
+        <li><strong>Spot the fake:</strong> six mission titles appear — five real, one invented. Click the fake. One pick only.</li>
+        <li><strong>Map routes:</strong> study a marked route on the GTA V roadmap and name the mission that drives it. Zoom and pan the map to inspect it.</li>
+        <li>Type an answer or tap a tile. Guess modes give you <strong>five guesses</strong>; every miss unlocks one clue.</li>
+        <li>First-try solves score 100 points. Each miss costs 20. A skip scores zero and breaks your streak.</li>
+      </ol>
+      <p class="dialog-tip">Tip: <em>Three's Company</em> is from <strong>GTA V</strong>, and <em>Alright</em> by Jamiroquai plays on <strong>Non Stop Pop FM</strong>. Both can still appear — the first round is random now.</p>
+      <button type="button" class="primary-btn" id="closeDialog">Got it</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
